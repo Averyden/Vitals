@@ -114,6 +114,15 @@ struct DashboardView: View {
             .buttonStyle(.plain)
             Spacer()
             Button {
+                NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+                NSApp.activate(ignoringOtherApps: true)
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 11, weight: .medium))
+            }
+            .buttonStyle(.plain)
+            .help("Settings")
+            Button {
                 NSApp.terminate(nil)
             } label: {
                 Label("Quit", systemImage: "power")

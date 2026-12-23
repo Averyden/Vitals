@@ -94,6 +94,7 @@ final class BlobView: MTKView, MTKViewDelegate {
         if stats.paused { return } // hold the last frame
 
         let snap = stats.snapshot
+        let settings = SettingsStore.shared
         stats.advanceRipplesIfDue()
 
         var bpm = snap.bpm
@@ -103,13 +104,14 @@ final class BlobView: MTKView, MTKViewDelegate {
         let drift = (0.25 + 0.9 * snap.activity) * (1 - 0.7 * snap.dormant)
         noisePhase += dt * drift
 
-        if !sleeping && snap.idleSeconds > 120 {
+        if !sleeping && snap.idleSeconds > settings.idleTimeout + 30 {
             sleeping = true
             preferredFramesPerSecond = 12
         } else if sleeping && snap.idleSeconds < 5 {
             sleeping = false
-            preferredFramesPerSecond = 60
+            preferredFramesPerSecond = settings.fpsCap
         }
+        preferredFramesPerSecond = min(preferredFramesPerSecond, settings.fpsCap)
 
         var u = Uniforms()
         u.r0 = stats.ripples[0]

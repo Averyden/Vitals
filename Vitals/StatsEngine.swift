@@ -21,7 +21,8 @@ struct Snapshot {
     var idleSeconds = 0.0
 
     var bpm: Double {
-        var bpm = idleSeconds > 90 ? 22.0 : 55 + 110 * cpu
+        let s = SettingsStore.shared
+        var bpm = idleSeconds > s.idleTimeout ? 22.0 : s.baseBPM + (s.peakBPM - s.baseBPM) * cpu
         if charging { bpm *= 1.15 }
         return bpm
     }
@@ -137,25 +138,31 @@ final class StatsEngine: ObservableObject {
             turbulence = smoothstep(0.5, 0.95, pressure)
         }
 
-        // Battery drives hue; no battery (desktop) → slow day-cycle drift
-        var hue = 0.5
+        // Hue per color mode: battery teal→red, daylight drift, or fixed
         var charging = false
         var batteryPresent = false
         var batteryLevel: Double?
+        var batteryHue = 0.5
         if let b = readBattery() {
             batteryPresent = true
             batteryLevel = b.level
             charging = b.charging
-            hue = 0.5 * min(1, max(0, (b.level - 0.15) / 0.85))
-        } else {
-            let hour = Calendar.current.dateComponents([.hour, .minute], from: now)
-            let h = Double(hour.hour ?? 12) + Double(hour.minute ?? 0) / 60
-            hue = 0.5 + 0.35 * sin((h - 6) / 24 * 2 * .pi)
+            batteryHue = 0.5 * min(1, max(0, (b.level - 0.15) / 0.85))
+        }
+        let hour = Calendar.current.dateComponents([.hour, .minute], from: now)
+        let h = Double(hour.hour ?? 12) + Double(hour.minute ?? 0) / 60
+        let dayHue = 0.5 + 0.35 * sin((h - 6) / 24 * 2 * .pi)
+        let settings = SettingsStore.shared
+        let hue: Double
+        switch settings.colorMode {
+        case .battery: hue = batteryPresent ? batteryHue : dayHue
+        case .daylight: hue = dayHue
+        case .fixed: hue = settings.fixedHue
         }
 
-        // Idle: dormant ramps in between 90 s and 240 s away from input
+        // Idle: dormant ramps in between idleTimeout and idleTimeout+150 s away from input
         let idle = idleSeconds()
-        dormantEMA.push(idle < 90 ? 0 : min(1, (idle - 90) / 150), dt: dt)
+        dormantEMA.push(idle < settings.idleTimeout ? 0 : min(1, (idle - settings.idleTimeout) / 150), dt: dt)
 
         snapshot = Snapshot(
             cpu: cpuEMA.value,
