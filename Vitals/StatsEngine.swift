@@ -2,27 +2,48 @@ import Foundation
 import simd
 import Darwin
 import CoreGraphics
+import QuartzCore
+import Combine
 import IOKit.ps
 
 struct Snapshot {
     var cpu = 0.0            // 0…1, EMA-smoothed
     var netNorm = 0.0        // 0…1, log-scaled bytes/s
     var netBps = 0.0         // raw bytes/s this sample
+    var pressure = 0.0       // raw used/total
     var turbulence = 0.0     // memory pressure mapped to 0…1
     var activity = 0.0       // max(cpu, net·0.8)
     var hue = 0.5            // palette offset: battery level, or time of day
+    var batteryLevel = 0.0   // 0…1 when present
     var charging = false
     var batteryPresent = false
     var dormant = 0.0        // 0…1 idle factor
     var idleSeconds = 0.0
+
+    var bpm: Double {
+        var bpm = idleSeconds > 90 ? 22.0 : 55 + 110 * cpu
+        if charging { bpm *= 1.15 }
+        return bpm
+    }
 }
 
-final class StatsEngine {
-    private(set) var snapshot = Snapshot()
+final class StatsEngine: ObservableObject {
+    struct History {
+        var cpu: [Double] = []
+        var net: [Double] = []
+        var pressure: [Double] = []
+        var battery: [Double] = []
+        var idle: [Double] = []
+    }
+
+    @Published private(set) var snapshot = Snapshot()
+    @Published var paused = false
+    @Published private(set) var history = History()
 
     private(set) var ripples: [SIMD4<Float>] = .init(repeating: SIMD4(0, 0, 0, -1), count: 4)
     private(set) var rippleAmps = SIMD4<Float>(repeating: 0)
     private var nextRipple = 0
+    private var lastRippleTick: Double = 0
 
     private let hostPort = mach_host_self()
     private var prevTicks: (user: UInt32, system: UInt32, idle: UInt32, nice: UInt32)?
@@ -45,7 +66,13 @@ final class StatsEngine {
         }
     }
 
-    func advanceRipples(_ dt: Double) {
+    // wall-clock based so several blob views can call this without double-stepping
+    func advanceRipplesIfDue() {
+        let now = CACurrentMediaTime()
+        guard lastRippleTick > 0 else { lastRippleTick = now; return }
+        let dt = now - lastRippleTick
+        guard dt > 0.001 else { return }
+        lastRippleTick = now
         for i in ripples.indices {
             var r = ripples[i]
             guard r.w >= 0 else { continue }
@@ -101,19 +128,23 @@ final class StatsEngine {
         maybeSpawnRipple(netBps: netBps)
 
         // Memory: used = wire + compressor + active
+        var pressure = 0.0
         var turbulence = 0.0
         if let mem = vmStats() {
             let used = Double(mem.wire + mem.compressed + mem.active)
             let total = used + Double(mem.free + mem.inactive)
-            turbulence = smoothstep(0.5, 0.95, used / max(total, 1))
+            pressure = used / max(total, 1)
+            turbulence = smoothstep(0.5, 0.95, pressure)
         }
 
         // Battery drives hue; no battery (desktop) → slow day-cycle drift
         var hue = 0.5
         var charging = false
         var batteryPresent = false
-        if let b = batteryLevel() {
+        var batteryLevel: Double?
+        if let b = readBattery() {
             batteryPresent = true
+            batteryLevel = b.level
             charging = b.charging
             hue = 0.5 * min(1, max(0, (b.level - 0.15) / 0.85))
         } else {
@@ -130,20 +161,35 @@ final class StatsEngine {
             cpu: cpuEMA.value,
             netNorm: netEMA.value,
             netBps: netBps,
+            pressure: pressure,
             turbulence: turbulence,
             activity: max(cpuEMA.value, netEMA.value * 0.8),
             hue: hue,
+            batteryLevel: batteryLevel ?? 0,
             charging: charging,
             batteryPresent: batteryPresent,
             dormant: dormantEMA.value,
             idleSeconds: idle
         )
 
+        append(&history.cpu, cpuEMA.value)
+        append(&history.net, netEMA.value)
+        append(&history.pressure, pressure)
+        if let batteryLevel {
+            append(&history.battery, batteryLevel)
+        }
+        append(&history.idle, min(1, idle / 300))
+
         if logEnabled {
             print(String(format: "cpu %.2f  net %.0f B/s  turb %.2f  hue %.2f  charging %d  idle %.0fs  dormant %.2f",
                          snapshot.cpu, snapshot.netBps, snapshot.turbulence,
                          snapshot.hue, charging ? 1 : 0, snapshot.idleSeconds, snapshot.dormant))
         }
+    }
+
+    private func append(_ array: inout [Double], _ value: Double) {
+        array.append(value)
+        if array.count > 60 { array.removeFirst(array.count - 60) }
     }
 
     private func maybeSpawnRipple(netBps: Double) {
@@ -212,7 +258,7 @@ final class StatsEngine {
         return (rx: rx, tx: tx)
     }
 
-    private func batteryLevel() -> (level: Double, charging: Bool)? {
+    private func readBattery() -> (level: Double, charging: Bool)? {
         guard let snap = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
               let list = IOPSCopyPowerSourcesList(snap)?.takeRetainedValue() as? [CFTypeRef]
         else { return nil }

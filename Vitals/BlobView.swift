@@ -4,7 +4,6 @@ import simd
 
 final class BlobView: MTKView, MTKViewDelegate {
     let stats: StatsEngine
-    var userPaused = false
 
     private var pipeline: MTLRenderPipelineState?
     private var queue: MTLCommandQueue?
@@ -92,13 +91,12 @@ final class BlobView: MTKView, MTKViewDelegate {
         lastFrameTime = now
         dt = min(dt, 0.1)
 
-        if userPaused { return } // hold the last frame
+        if stats.paused { return } // hold the last frame
 
         let snap = stats.snapshot
-        stats.advanceRipples(dt)
+        stats.advanceRipplesIfDue()
 
-        var bpm = snap.idleSeconds > 90 ? 22.0 : 55 + 110 * snap.cpu
-        if snap.charging { bpm *= 1.15 }
+        var bpm = snap.bpm
         beatPhase = (beatPhase + dt * bpm / 60).truncatingRemainder(dividingBy: 1)
 
         // integrate drift so noise never teleports when speed changes
