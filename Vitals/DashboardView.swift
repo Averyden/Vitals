@@ -113,10 +113,7 @@ struct DashboardView: View {
             }
             .buttonStyle(.plain)
             Spacer()
-            Button {
-                NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
-                NSApp.activate(ignoringOtherApps: true)
-            } label: {
+            SettingsLink {
                 Image(systemName: "gearshape")
                     .font(.system(size: 11, weight: .medium))
             }
