@@ -51,38 +51,47 @@ struct DashboardView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 12) {
-            BlobProbeView(stats: stats)
-                .frame(width: 88, height: 64)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(stateText)
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(accent)
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text("\(Int(stats.snapshot.bpm.rounded()))")
-                        .font(.system(size: 28, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                    Text("BPM")
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 12) {
+                BlobProbeView(stats: stats)
+                    .frame(width: 88, height: 64)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(stateText)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(accent)
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text("\(Int(stats.snapshot.bpm.rounded()))")
+                            .font(.system(size: 28, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                        Text("BPM")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                    }
                 }
-                HStack(spacing: 4) {
-                    pill("CPU \(Int(stats.snapshot.cpu * 100))%")
-                    pill("MEM \(Int(stats.snapshot.pressure * 100))%")
-                    pill(netText(stats.snapshot.netBps))
-                }
+            }
+            HStack(spacing: 4) {
+                pill("cpu", "CPU \(Int(stats.snapshot.cpu * 100))%")
+                pill("memorychip", "MEM \(Int(stats.snapshot.pressure * 100))%")
+                pill("network", netText(stats.snapshot.netBps))
             }
         }
     }
 
-    private func pill(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 8, weight: .semibold))
-            .monospacedDigit()
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .overlay(Capsule().strokeBorder(accent.opacity(0.45), lineWidth: 1))
-            .foregroundStyle(.primary)
+    private func pill(_ icon: String, _ text: String) -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: icon)
+                .font(.system(size: 8, weight: .semibold))
+                .foregroundStyle(accent)
+            Text(text)
+                .font(.system(size: 8, weight: .semibold))
+                .monospacedDigit()
+        }
+        .lineLimit(1)
+        .fixedSize()
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .overlay(Capsule().strokeBorder(accent.opacity(0.45), lineWidth: 1))
+        .foregroundStyle(.primary)
     }
 
     private var rows: some View {
