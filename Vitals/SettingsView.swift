@@ -45,22 +45,22 @@ struct SettingsView: View {
         Form {
             Section("Heart") {
                 HStack(spacing: 8) {
-                    Slider(value: $o.baseBPM, in: 30...90) { Text("Resting") }
+                    Slider(value: $o.baseBPM, in: 30...90)
                     Text("\(Int(o.baseBPM))")
                         .monospacedDigit()
                         .frame(width: 30, alignment: .trailing)
                 }
                 HStack(spacing: 8) {
-                    Slider(value: $o.peakBPM, in: 100...220) { Text("Peak") }
+                    Slider(value: $o.peakBPM, in: 100...220)
                     Text("\(Int(o.peakBPM))")
                         .monospacedDigit()
                         .frame(width: 30, alignment: .trailing)
                 }
                 HStack(spacing: 8) {
-                    Slider(value: $o.idleTimeout, in: 20...600, step: 10) { Text("Idle timeout") }
+                    Slider(value: $o.idleTimeout, in: 20...600, step: 10)
                     Text("\(Int(o.idleTimeout)) s")
                         .monospacedDigit()
-                        .frame(width: 56, alignment: .trailing)
+                        .frame(width: 44, alignment: .trailing)
                 }
             }
 
@@ -88,7 +88,7 @@ struct SettingsView: View {
                         .fill(Color(hue: 0.5, saturation: 0.65, brightness: 0.95))
                         .frame(width: 6 + o.blobScale * 12, height: 6 + o.blobScale * 12)
                 }
-                Text("Scales the blob itself. The item auto-fits the menu bar height.")
+                Text("scales the blob itself.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -100,7 +100,7 @@ struct SettingsView: View {
                     Text("12").tag(12.0)
                 }
                 .pickerStyle(.segmented)
-                Text("Lower cap = calmer blob, less GPU. Dormant still drops to 12.")
+                Text("lower cap = calmer blob, less gpu. dormant still drops to 12.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -109,7 +109,7 @@ struct SettingsView: View {
                 Toggle("Launch at login", isOn: $o.launchAtLogin)
             }
         }
-        .padding(20)
-        .frame(width: 380)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
     }
 }

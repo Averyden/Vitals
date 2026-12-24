@@ -34,6 +34,7 @@ final class DashboardPopoverController: NSViewController, NSPopoverDelegate {
 struct DashboardView: View {
     @ObservedObject var stats: StatsEngine
     var onExplain: (() -> Void)?
+    var onSettings: (() -> Void)?
 
     private var accent: Color {
         Color(hue: stats.snapshot.hue, saturation: 0.65, brightness: 0.95)
@@ -133,7 +134,9 @@ struct DashboardView: View {
             }
             .buttonStyle(.plain)
             Spacer()
-            SettingsLink {
+            Button {
+                onSettings?()
+            } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 11, weight: .medium))
             }

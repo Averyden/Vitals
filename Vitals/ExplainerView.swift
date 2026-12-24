@@ -166,13 +166,47 @@ struct ExplainerView: View {
 /// owns which page the popover shows; rebuilt on open, so it always starts on the dashboard
 struct RootPopoverView: View {
     let stats: StatsEngine
-    @State private var showingExplainer = false
+    @State private var page: Page = .dashboard
+
+    enum Page {
+        case dashboard, explainer, settings
+    }
 
     var body: some View {
-        if showingExplainer {
-            ExplainerView(stats: stats, onBack: { showingExplainer = false })
-        } else {
-            DashboardView(stats: stats, onExplain: { showingExplainer = true })
+        switch page {
+        case .dashboard:
+            DashboardView(stats: stats,
+                          onExplain: { page = .explainer },
+                          onSettings: { page = .settings })
+        case .explainer:
+            ExplainerView(stats: stats, onBack: { page = .dashboard })
+        case .settings:
+            SettingsPopoverView(onBack: { page = .dashboard })
         }
+    }
+}
+
+/// the settings form, sized and framed for the popover
+struct SettingsPopoverView: View {
+    let onBack: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Button(action: onBack) {
+                    Label("back", systemImage: "chevron.left")
+                        .font(.system(size: 11, weight: .medium))
+                        .labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(.plain)
+                Spacer()
+            }
+            .padding(12)
+            Divider()
+            ScrollView {
+                SettingsView()
+            }
+        }
+        .frame(width: 264, height: 460)
     }
 }
