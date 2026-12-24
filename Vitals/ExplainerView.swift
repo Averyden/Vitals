@@ -158,11 +158,6 @@ struct ExplainerView: View {
                     ForEach(Effect.allCases) { effect in
                         EffectCardView(effect: effect, stats: stats)
                     }
-                    Text("live renders — the exact shader that runs in your menu bar.")
-                        .font(.system(size: 9, weight: .medium))
-                        .italic()
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 2)
                 }
                 .padding(12)
             }
