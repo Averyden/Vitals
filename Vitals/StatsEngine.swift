@@ -41,6 +41,9 @@ final class StatsEngine: ObservableObject {
     @Published var paused = false
     @Published private(set) var history = History()
 
+    // for preview probes that render from settings, not live stats
+    static let sharedForPreview = StatsEngine()
+
     private(set) var ripples: [SIMD4<Float>] = .init(repeating: SIMD4(0, 0, 0, -1), count: 4)
     private(set) var rippleAmps = SIMD4<Float>(repeating: 0)
     private var nextRipple = 0

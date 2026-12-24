@@ -192,7 +192,7 @@ struct SettingsPopoverView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(alignment: .top) {
                 Button(action: onBack) {
                     Label("back", systemImage: "chevron.left")
                         .font(.system(size: 11, weight: .medium))
@@ -200,6 +200,13 @@ struct SettingsPopoverView: View {
                 }
                 .buttonStyle(.plain)
                 Spacer()
+                VStack(spacing: 2) {
+                    BlobProbeView(stats: StatsEngine.sharedForPreview)
+                        .frame(width: 64, height: 46)
+                    Text("live")
+                        .font(.system(size: 8, weight: .semibold))
+                        .foregroundStyle(.tertiary)
+                }
             }
             .padding(12)
             Divider()

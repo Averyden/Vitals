@@ -1,11 +1,9 @@
 import SwiftUI
 import Combine
-import ServiceManagement
 
-/// Bindable mirror of SettingsStore for the Settings window.
+/// Bindable mirror of SettingsStore for the settings page.
 final class SettingsObservable: ObservableObject {
     private let store = SettingsStore.shared
-    private let d = UserDefaults.standard
     private var cancellables: [AnyCancellable] = []
 
     @Published var baseBPM = 0.0
@@ -42,74 +40,84 @@ struct SettingsView: View {
     @ObservedObject var o = SettingsObservable()
 
     var body: some View {
-        Form {
-            Section("Heart") {
-                HStack(spacing: 8) {
-                    Slider(value: $o.baseBPM, in: 30...90)
-                    Text("\(Int(o.baseBPM))")
-                        .monospacedDigit()
-                        .frame(width: 30, alignment: .trailing)
-                }
-                HStack(spacing: 8) {
-                    Slider(value: $o.peakBPM, in: 100...220)
-                    Text("\(Int(o.peakBPM))")
-                        .monospacedDigit()
-                        .frame(width: 30, alignment: .trailing)
-                }
-                HStack(spacing: 8) {
-                    Slider(value: $o.idleTimeout, in: 20...600, step: 10)
-                    Text("\(Int(o.idleTimeout)) s")
-                        .monospacedDigit()
-                        .frame(width: 44, alignment: .trailing)
-                }
+        VStack(alignment: .leading, spacing: 12) {
+            section("heart") {
+                row("resting", $o.baseBPM, in: 30 ... 90) { "\(Int($0))" }
+                row("peak", $o.peakBPM, in: 100 ... 220) { "\(Int($0))" }
+                row("idle after", $o.idleTimeout, in: 20 ... 600, step: 10) { "\(Int($0))s" }
             }
-
-            Section("Color") {
-                Picker("Mode", selection: $o.colorMode) {
-                    Text("Battery").tag(ColorMode.battery)
-                    Text("Daylight").tag(ColorMode.daylight)
-                    Text("Fixed").tag(ColorMode.fixed)
+            section("color") {
+                Picker("", selection: $o.colorMode) {
+                    Text("battery").tag(ColorMode.battery)
+                    Text("daylight").tag(ColorMode.daylight)
+                    Text("fixed").tag(ColorMode.fixed)
                 }
                 .pickerStyle(.segmented)
+                .controlSize(.small)
+                .labelsHidden()
                 if o.colorMode == .fixed {
                     HStack(spacing: 8) {
-                        Slider(value: $o.fixedHue, in: 0...1)
+                        Slider(value: $o.fixedHue, in: 0 ... 1)
                         Circle()
                             .fill(Color(hue: o.fixedHue, saturation: 0.65, brightness: 0.95))
-                            .frame(width: 18, height: 18)
+                            .frame(width: 14, height: 14)
                     }
                 }
             }
-
-            Section("Menu bar") {
+            section("blob") {
                 HStack(spacing: 8) {
-                    Slider(value: $o.blobScale, in: 0.6...1.6)
+                    Slider(value: $o.blobScale, in: 0.6 ... 1.6)
                     Circle()
                         .fill(Color(hue: 0.5, saturation: 0.65, brightness: 0.95))
                         .frame(width: 6 + o.blobScale * 12, height: 6 + o.blobScale * 12)
+                        .frame(width: 24) // fixed so the slider doesn't breathe with the circle
                 }
-                Text("scales the blob itself.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
-
-            Section("Performance") {
-                Picker("FPS cap", selection: $o.fpsCap) {
+            section("performance") {
+                Picker("", selection: $o.fpsCap) {
                     Text("60").tag(60.0)
                     Text("30").tag(30.0)
                     Text("12").tag(12.0)
                 }
                 .pickerStyle(.segmented)
-                Text("lower cap = calmer blob, less gpu. dormant still drops to 12.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                .controlSize(.small)
+                .labelsHidden()
             }
-
-            Section("General") {
-                Toggle("Launch at login", isOn: $o.launchAtLogin)
+            section("general") {
+                Toggle("launch at login", isOn: $o.launchAtLogin)
+                    .font(.system(size: 11))
             }
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
+    }
+
+    private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.system(size: 8, weight: .bold))
+                .tracking(0.8)
+                .foregroundStyle(.tertiary)
+            content()
+        }
+    }
+
+    private func row(_ label: String, _ value: Binding<Double>, in range: ClosedRange<Double>,
+                     step: Double? = nil, display: (Double) -> String) -> some View {
+        HStack(spacing: 8) {
+            Text(label)
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+                .frame(width: 58, alignment: .leading)
+            if let step {
+                Slider(value: value, in: range, step: step)
+            } else {
+                Slider(value: value, in: range)
+            }
+            Text(display(value.wrappedValue))
+                .font(.system(size: 10, weight: .semibold))
+                .monospacedDigit()
+                .frame(width: 38, alignment: .trailing)
+        }
     }
 }
