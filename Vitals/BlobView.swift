@@ -97,7 +97,7 @@ final class BlobView: MTKView, MTKViewDelegate {
         let settings = SettingsStore.shared
         stats.advanceRipplesIfDue()
 
-        var bpm = snap.bpm
+        let bpm = snap.bpm
         beatPhase = (beatPhase + dt * bpm / 60).truncatingRemainder(dividingBy: 1)
 
         // integrate drift so noise never teleports when speed changes

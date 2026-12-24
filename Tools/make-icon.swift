@@ -103,9 +103,6 @@ canvas.setStrokeColor(CGColor(gray: 1, alpha: 0.08))
 canvas.setLineWidth(2)
 canvas.strokePath()
 
-let image = NSBitmapImageRep(cgImage: canvas.makeImage()!)
-let full = image.representation(using: .png, properties: [:])!
-
 // classic size ladder — most compatible across Xcode versions
 let ladder: [(size: Int, name: String)] = [
     (16, "icon_16x16.png"), (32, "icon_16x16@2x.png"),
@@ -123,5 +120,4 @@ for entry in ladder {
     let rep = NSBitmapImageRep(cgImage: ctx.makeImage()!)
     try (rep.representation(using: .png, properties: [:])!).write(to: outDir.appendingPathComponent(entry.name))
 }
-try full.write(to: outDir.appendingPathComponent("AppIcon-1024.png"))
-print("wrote \(ladder.count) sizes + master")
+print("wrote \(ladder.count) sizes")
