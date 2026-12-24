@@ -129,6 +129,7 @@ final class BlobView: MTKView, MTKViewDelegate {
         u.dormant = Float(snap.dormant)
         u.chargeGlow = Float(snap.charging ? 1 : 0)
         u.noisePhase = Float(noisePhase)
+        u.blobScale = Float(settings.blobScale)
 
         guard let buffer = queue.makeCommandBuffer(),
               let encoder = buffer.makeRenderCommandEncoder(descriptor: pass)

@@ -22,6 +22,7 @@ final class SettingsStore {
             "colorMode": ColorMode.battery.rawValue,
             "fixedHue": 0.5,
             "menuBarWidth": 30.0,
+            "blobScale": 1.0,
             "fpsCap": 60,
         ])
     }
@@ -32,6 +33,7 @@ final class SettingsStore {
     var colorMode: ColorMode { ColorMode(rawValue: d.string(forKey: "colorMode") ?? "") ?? .battery }
     var fixedHue: Double { d.double(forKey: "fixedHue") }
     var menuBarWidth: Double { d.double(forKey: "menuBarWidth") }
+    var blobScale: Double { d.double(forKey: "blobScale") }
     var fpsCap: Int { d.integer(forKey: "fpsCap") }
     var fpsCapAsDouble: Double { Double(fpsCap) }
 
@@ -41,14 +43,7 @@ final class SettingsStore {
     func setFixedHue(_ v: Double) { d.set(v, forKey: "fixedHue") }
     func setColorMode(_ v: ColorMode) { d.set(v.rawValue, forKey: "colorMode") }
     func setFPSCap(_ v: Int) { d.set(v, forKey: "fpsCap") }
-
-    /// Only menu-bar width needs a push (the rest is read fresh each frame/sample).
-    var onMenuBarWidthChanged: ((Double) -> Void)?
-
-    func setMenuBarWidth(_ value: Double) {
-        d.set(value, forKey: "menuBarWidth")
-        onMenuBarWidthChanged?(value)
-    }
+    func setBlobScale(_ v: Double) { d.set(v, forKey: "blobScale") }
 
     var launchAtLogin: Bool {
         SMAppService.mainApp.status == .enabled || SMAppService.mainApp.status == .requiresApproval

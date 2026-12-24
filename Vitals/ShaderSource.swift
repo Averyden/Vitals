@@ -18,6 +18,7 @@ struct Uniforms {
     float dormant;
     float chargeGlow;
     float noisePhase;
+    float blobScale;
 };
 
 float hash13(float3 p) {
@@ -62,7 +63,7 @@ float rippleDisp(float3 p, Uniforms u) {
 
 float map(float3 p, Uniforms u) {
     float scale = 1.0 + u.pulse * 0.15 * beatEnv(u.beatPhase) + 0.03 * sin(u.time * 0.8);
-    float d = length(p) - 0.62 * scale;
+    float d = length(p) - 0.70 * u.blobScale * scale;
     float n = fbm(p * (2.2 + 1.5 * u.activity) + float3(0.0, u.noisePhase, u.noisePhase * 0.7)) - 0.5;
     d += n * (0.16 + 0.28 * u.turbulence);
     d += rippleDisp(p, u);
@@ -81,7 +82,7 @@ float3 palette(float t) {
 
 fragment float4 fs(float4 fragCoord [[position]], constant Uniforms& u [[buffer(0)]]) {
     float2 uv = (fragCoord.xy * 2.0 - u.resolution) / min(u.resolution.x, u.resolution.y);
-    float3 ro = float3(0.0, 0.0, 2.4);
+    float3 ro = float3(0.0, 0.0, 2.3);
     float3 rd = normalize(float3(uv, -1.8));
 
     float t = 0.0, minD = 1e9;

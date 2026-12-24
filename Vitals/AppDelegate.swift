@@ -16,7 +16,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         engine.start()
         stats = engine
 
-        let item = NSStatusBar.system.statusItem(withLength: 30)
+        let width = CGFloat(SettingsStore.shared.menuBarWidth)
+        let item = NSStatusBar.system.statusItem(withLength: width)
         statusItem = item
 
         guard let button = item.button else { fatalError("status item has no button") }

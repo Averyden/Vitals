@@ -13,6 +13,7 @@ final class SettingsObservable: ObservableObject {
     @Published var idleTimeout = 0.0
     @Published var fixedHue = 0.0
     @Published var menuBarWidth = 0.0
+    @Published var blobScale = 1.0
     @Published var fpsCap = 0.0
     @Published var colorMode: ColorMode = .battery
     @Published var launchAtLogin = false
@@ -23,6 +24,7 @@ final class SettingsObservable: ObservableObject {
         idleTimeout = store.idleTimeout
         fixedHue = store.fixedHue
         menuBarWidth = store.menuBarWidth
+        blobScale = store.blobScale
         fpsCap = store.fpsCapAsDouble
         colorMode = store.colorMode
         launchAtLogin = store.launchAtLogin
@@ -31,7 +33,7 @@ final class SettingsObservable: ObservableObject {
         $peakBPM.sink { self.store.setPeakBPM($0) }.store(in: &cancellables)
         $idleTimeout.sink { self.store.setIdleTimeout($0) }.store(in: &cancellables)
         $fixedHue.sink { self.store.setFixedHue($0) }.store(in: &cancellables)
-        $menuBarWidth.sink { self.store.setMenuBarWidth($0) }.store(in: &cancellables)
+        $blobScale.sink { self.store.setBlobScale($0) }.store(in: &cancellables)
         $fpsCap.sink { self.store.setFPSCap(Int($0)) }.store(in: &cancellables)
         $colorMode.dropFirst().sink { self.store.setColorMode($0) }.store(in: &cancellables)
         $launchAtLogin.dropFirst().sink { self.store.setLaunchAtLogin($0) }.store(in: &cancellables)
@@ -83,11 +85,14 @@ struct SettingsView: View {
 
             Section("Menu bar") {
                 HStack(spacing: 8) {
-                    Slider(value: $o.menuBarWidth, in: 24...60, step: 2) { Text("Width") }
-                    Text("\(Int(o.menuBarWidth)) pt")
-                        .monospacedDigit()
-                        .frame(width: 52, alignment: .trailing)
+                    Slider(value: $o.blobScale, in: 0.6...1.6)
+                    Circle()
+                        .fill(Color(hue: 0.5, saturation: 0.65, brightness: 0.95))
+                        .frame(width: 6 + o.blobScale * 12, height: 6 + o.blobScale * 12)
                 }
+                Text("Scales the blob itself. The item auto-fits the menu bar height.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Section("Performance") {

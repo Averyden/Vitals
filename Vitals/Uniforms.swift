@@ -19,6 +19,7 @@ struct Uniforms {
     var dormant = Float(0)
     var chargeGlow = Float(0)
     var noisePhase = Float(0)
+    var blobScale = Float(1)
 }
 
 #if DEBUG
@@ -28,5 +29,6 @@ func assertUniformLayout() {
     assert(MemoryLayout.offset(of: \Uniforms.resolution) == 80)
     assert(MemoryLayout.offset(of: \Uniforms.time) == 88)
     assert(MemoryLayout.offset(of: \Uniforms.noisePhase) == 120)
+    assert(MemoryLayout.offset(of: \Uniforms.blobScale) == 124)
 }
 #endif
