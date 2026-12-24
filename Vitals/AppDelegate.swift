@@ -16,8 +16,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         engine.start()
         stats = engine
 
-        // status item hugs the blob; the blob itself is scaled by the blobScale setting
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        // fixed width that hugs the default blob; blob scale is a shader concern
+        let item = NSStatusBar.system.statusItem(withLength: 34)
         statusItem = item
 
         guard let button = item.button else { fatalError("status item has no button") }
