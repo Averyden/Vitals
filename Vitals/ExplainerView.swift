@@ -147,9 +147,6 @@ struct ExplainerView: View {
                 }
                 .buttonStyle(.plain)
                 Spacer()
-                Text("how it works")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
             }
             .padding(12)
             Divider()
