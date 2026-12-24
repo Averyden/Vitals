@@ -16,8 +16,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         engine.start()
         stats = engine
 
-        let width = CGFloat(SettingsStore.shared.menuBarWidth)
-        let item = NSStatusBar.system.statusItem(withLength: width)
+        // status item hugs the blob; the blob itself is scaled by the blobScale setting
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem = item
 
         guard let button = item.button else { fatalError("status item has no button") }

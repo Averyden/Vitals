@@ -21,7 +21,6 @@ final class SettingsStore {
             "idleTimeout": 90.0,
             "colorMode": ColorMode.battery.rawValue,
             "fixedHue": 0.5,
-            "menuBarWidth": 30.0,
             "blobScale": 1.0,
             "fpsCap": 60,
         ])
@@ -32,7 +31,6 @@ final class SettingsStore {
     var idleTimeout: Double { d.double(forKey: "idleTimeout") }
     var colorMode: ColorMode { ColorMode(rawValue: d.string(forKey: "colorMode") ?? "") ?? .battery }
     var fixedHue: Double { d.double(forKey: "fixedHue") }
-    var menuBarWidth: Double { d.double(forKey: "menuBarWidth") }
     var blobScale: Double { d.double(forKey: "blobScale") }
     var fpsCap: Int { d.integer(forKey: "fpsCap") }
     var fpsCapAsDouble: Double { Double(fpsCap) }

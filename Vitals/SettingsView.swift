@@ -12,7 +12,6 @@ final class SettingsObservable: ObservableObject {
     @Published var peakBPM = 0.0
     @Published var idleTimeout = 0.0
     @Published var fixedHue = 0.0
-    @Published var menuBarWidth = 0.0
     @Published var blobScale = 1.0
     @Published var fpsCap = 0.0
     @Published var colorMode: ColorMode = .battery
@@ -23,7 +22,6 @@ final class SettingsObservable: ObservableObject {
         peakBPM = store.peakBPM
         idleTimeout = store.idleTimeout
         fixedHue = store.fixedHue
-        menuBarWidth = store.menuBarWidth
         blobScale = store.blobScale
         fpsCap = store.fpsCapAsDouble
         colorMode = store.colorMode
