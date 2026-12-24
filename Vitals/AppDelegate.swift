@@ -16,14 +16,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         engine.start()
         stats = engine
 
-        // fixed width that hugs the default blob; blob scale is a shader concern
-        let item = NSStatusBar.system.statusItem(withLength: 34)
+        // fixed width that hugs the blob; blob scale is a shader concern
+        let item = NSStatusBar.system.statusItem(withLength: 28)
         statusItem = item
 
         guard let button = item.button else { fatalError("status item has no button") }
         button.title = ""
 
-        let view = BlobView(frame: NSRect(x: 0, y: 0, width: 30, height: NSStatusBar.system.thickness),
+        let view = BlobView(frame: NSRect(x: 0, y: 0, width: 28, height: NSStatusBar.system.thickness),
                             stats: engine)
         view.autoresizingMask = [.width, .height]
         button.addSubview(view)
