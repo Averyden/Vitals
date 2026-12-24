@@ -4,6 +4,9 @@ import simd
 
 final class BlobView: MTKView, MTKViewDelegate {
     let stats: StatsEngine
+    // explainer mode: cards build their own uniforms, stats are ignored
+    var uniformOverride: ((Double, inout Uniforms) -> Void)?
+    var effectIntensity: Double = 0
 
     private var pipeline: MTLRenderPipelineState?
     private var queue: MTLCommandQueue?
@@ -91,6 +94,20 @@ final class BlobView: MTKView, MTKViewDelegate {
         lastFrameTime = now
         dt = min(dt, 0.1)
 
+        if let override = uniformOverride {
+            noisePhase += dt * 0.35
+            var u = Uniforms()
+            u.resolution = SIMD2<Float>(Float(drawableSize.width), Float(drawableSize.height))
+            u.time = Float(now)
+            u.noisePhase = Float(noisePhase)
+            u.pulse = 0.5
+            u.hue = 0.5
+            u.beatPhase = Float(now.truncatingRemainder(dividingBy: 1)) // 60 bpm baseline
+            override(now, &u)
+            encode(u, drawable: drawable, pass: pass)
+            return
+        }
+
         if stats.paused { return } // hold the last frame
 
         let snap = stats.snapshot
@@ -130,10 +147,15 @@ final class BlobView: MTKView, MTKViewDelegate {
         u.chargeGlow = Float(snap.charging ? 1 : 0)
         u.noisePhase = Float(noisePhase)
         u.blobScale = Float(settings.blobScale)
+        encode(u, drawable: drawable, pass: pass)
+    }
 
-        guard let buffer = queue.makeCommandBuffer(),
+    private func encode(_ u: Uniforms, drawable: CAMetalDrawable, pass: MTLRenderPassDescriptor) {
+        guard let pipeline, let queue,
+              let buffer = queue.makeCommandBuffer(),
               let encoder = buffer.makeRenderCommandEncoder(descriptor: pass)
         else { return }
+        var u = u
         encoder.setRenderPipelineState(pipeline)
         encoder.setFragmentBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 0)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)

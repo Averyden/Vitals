@@ -21,7 +21,7 @@ final class DashboardPopoverController: NSViewController, NSPopoverDelegate {
     }
 
     func show(anchor: NSView) {
-        view = NSHostingView(rootView: DashboardView(stats: stats))
+        view = NSHostingView(rootView: RootPopoverView(stats: stats))
         popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .minY)
     }
 
@@ -33,6 +33,7 @@ final class DashboardPopoverController: NSViewController, NSPopoverDelegate {
 
 struct DashboardView: View {
     @ObservedObject var stats: StatsEngine
+    var onExplain: (() -> Void)?
 
     private var accent: Color {
         Color(hue: stats.snapshot.hue, saturation: 0.65, brightness: 0.95)
@@ -56,9 +57,19 @@ struct DashboardView: View {
                 BlobProbeView(stats: stats)
                     .frame(width: 88, height: 64)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(stateText)
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(accent)
+                    HStack {
+                        Text(stateText)
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(accent)
+                        Spacer()
+                        Button(action: { onExplain?() }) {
+                            Image(systemName: "questionmark.circle")
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .help("what am I looking at?")
+                    }
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         Text("\(Int(stats.snapshot.bpm.rounded()))")
                             .font(.system(size: 28, weight: .bold, design: .rounded))
