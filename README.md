@@ -1,5 +1,9 @@
 # Vitals
 
+<p align="center">
+  <img src="Vitals/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png" width="128" alt="Vitals app icon">
+</p>
+
 A macOS menu bar app that shows your **Mac's pulse** — a tiny raymarched blob of liquid light whose heartbeat is your CPU, whose surface ripples with your network traffic, and whose color fades from teal to red as your battery drains.
 
 Not HealthKit, not a heart rate sensor: the *Mac* is the organism, and every signal it needs is freely readable with zero permissions.
