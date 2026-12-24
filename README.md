@@ -21,7 +21,7 @@ User idle       →  hibernation: 22 BPM, dim, 12 fps
 Requirements: macOS 13+, Xcode with the macOS SDK.
 
 ```bash
-git clone <this repo> && cd Vitals
+git clone https://github.com/Averyden/Vitals && cd Vitals
 Tools/install.sh        # builds Release → ~/Applications/Vitals.app and launches it
 ```
 
